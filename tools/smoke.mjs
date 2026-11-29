@@ -122,6 +122,8 @@ try {
   ok((await page.textContent("#x-count")).trim() === matchAt, "resume on the same item after reload");
   ok((await page.textContent(".slot[data-s='0']")).trim() === firstTok, "answer kept after reload");
 
+  // stay on one item long enough for its time to count
+  await page.waitForTimeout(1600);
   // end the exam
   await page.click("#review");
   await page.click("#review");

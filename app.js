@@ -368,13 +368,17 @@ function runExam(exam, a) {
   let saveTick = 0;
   let ended = false;
   if (!a.spent) a.spent = {};
-  const tick = () => {
+  // charge the time since the last call to the clock and to the item on screen
+  const account = (visible = !document.hidden) => {
     const now = performance.now();
-    if (!document.hidden) {
+    if (visible) {
       a.remaining -= now - last;
       if (view === "item") { const sid = a.order[a.cur]; a.spent[sid] = (a.spent[sid] || 0) + (now - last); }
     }
     last = now;
+  };
+  const tick = () => {
+    account();
     showTime();
     if (++saveTick % 5 === 0) saveAttempt(a);
     if (a.remaining <= 0 && !ended) finish(true);
@@ -386,7 +390,9 @@ function runExam(exam, a) {
   };
   const iv = setInterval(tick, 1000);
   const onHide = () => { tick(); saveAttempt(a); };
-  const onVis = () => { last = performance.now(); if (document.hidden) saveAttempt(a); };
+  const onVis = () => {
+    if (document.hidden) { account(true); saveAttempt(a); } else last = performance.now();
+  };
   document.addEventListener("visibilitychange", onVis);
   window.addEventListener("pagehide", onHide);
   const onKey = (e) => {
@@ -432,6 +438,7 @@ function runExam(exam, a) {
   function go(i) {
     if (i < 0) return;
     if (i >= a.order.length) { showReview("all"); return; }
+    account();
     a.cur = i;
     view = "item";
     picked = null;
@@ -700,6 +707,7 @@ function runExam(exam, a) {
 
   /* ----- review screen ----- */
   function showReview(filter) {
+    account();
     view = "review";
     reviewFilter = filter || reviewFilter;
     setNav();
