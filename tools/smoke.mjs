@@ -108,6 +108,7 @@ try {
   await page.keyboard.press("Alt+r");
   await page.waitForSelector(".review");
   ok(await page.locator(".rv-cell").count() === 90, "review lists 90 items");
+  ok(/incomplete items?: about \d+:\d\d each/.test(await page.textContent("#rv-pace")), "review shows the pace per incomplete item");
   await page.click("[data-f='flagged']");
   ok(await page.locator(".rv-cell").count() === 1, "flagged filter shows 1");
   await shot(page, "review-1440");
@@ -164,6 +165,7 @@ try {
   await page.waitForSelector(".xbar");
   await page.click("#review");
   ok((await page.textContent(".rv-sum")).includes("0 incomplete"), "perfect attempt has nothing incomplete");
+  ok(await page.locator("#rv-pace").count() === 0, "no pace line when nothing is incomplete");
   await page.click("#review");
   await page.click("#dlg-actions .primary");
   await page.waitForSelector(".score-card");

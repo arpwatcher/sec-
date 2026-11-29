@@ -715,6 +715,7 @@ function runExam(exam, a) {
       <h1>Item review</h1>
       <p class="muted">Select an item to return to it. Time keeps running on this screen.</p>
       <div class="rv-sum"><span><b>${rows.length - inc}</b> answered</span><span><b>${inc}</b> incomplete</span><span><b>${fl}</b> flagged</span></div>
+      ${inc ? `<p class="rv-pace" id="rv-pace">${clock(a.remaining)} left for ${inc} incomplete item${inc > 1 ? "s" : ""}: about <b>${mmss(a.remaining / inc)}</b> each.</p>` : ""}
       <div class="rv-filter" role="tablist">
         ${[["all", `All (${rows.length})`], ["incomplete", `Incomplete (${inc})`], ["flagged", `Flagged (${fl})`]].map(([k, l]) =>
           `<button role="tab" class="chip ${reviewFilter === k ? "on" : ""}" aria-selected="${reviewFilter === k}" data-f="${k}">${l}</button>`).join("")}
